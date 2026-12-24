@@ -28,3 +28,11 @@
   --ifm-color-primary-lightest: #4fddbf;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
+
+.payroll-demo {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] .payroll-demo {
+  color-scheme: dark;
+}

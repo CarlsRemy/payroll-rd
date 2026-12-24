@@ -86,6 +86,10 @@ const config: Config = {
               label: 'Guía de uso',
               to: '/docs/guia',
             },
+            {
+              label: 'Demo de PayRollRD',
+              to: '/docs/demo-nomina',
+            },
           ],
         },
         {
