@@ -1,0 +1,110 @@
+{
+  "name": "payroll-rd",
+  "version": "1.0.0",
+  "description": "Utilidades TypeScript de nómina para República Dominicana: cálculos de TSS (AFP, SFS y SRL), ISR y salario neto.",
+  "author": "Carlos Ismael .Y .R",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "type": "commonjs",
+  "main": "lib/index.js",
+  "module": "lib/index.mjs",
+  "types": "lib/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "errors": [
+        "lib/errors/index.d.ts"
+      ],
+      "helpers": [
+        "lib/helpers/index.d.ts"
+      ],
+      "constants": [
+        "lib/constants/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "lib/**/*",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "mocha --require tsx/cjs \"test/**/*.test.ts\"",
+    "test:coverage": "c8 mocha --require tsx/cjs \"test/**/*.test.ts\"",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.6",
+    "c8": "^12.0.0",
+    "chai": "^6.3.0",
+    "mocha": "^12.0.3",
+    "tsdown": "^0.23.7",
+    "tsx": "^4.23.16",
+    "typescript": "7.0.2"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/index.d.mts",
+        "default": "./lib/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      }
+    },
+    "./errors": {
+      "import": {
+        "types": "./lib/errors/index.d.mts",
+        "default": "./lib/errors/index.mjs"
+      },
+      "require": {
+        "types": "./lib/errors/index.d.ts",
+        "default": "./lib/errors/index.js"
+      }
+    },
+    "./helpers": {
+      "import": {
+        "types": "./lib/helpers/index.d.mts",
+        "default": "./lib/helpers/index.mjs"
+      },
+      "require": {
+        "types": "./lib/helpers/index.d.ts",
+        "default": "./lib/helpers/index.js"
+      }
+    },
+    "./constants": {
+      "import": {
+        "types": "./lib/constants/index.d.mts",
+        "default": "./lib/constants/index.mjs"
+      },
+      "require": {
+        "types": "./lib/constants/index.d.ts",
+        "default": "./lib/constants/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "keywords": [
+    "dominican republic",
+    "republica dominicana",
+    "dominican-developers",
+    "rd",
+    "rep dom",
+    "payroll",
+    "nomina",
+    "tss",
+    "afp",
+    "isr",
+    "salario neto",
+    "seguridad social"
+  ],
+  "sideEffects": false
+}

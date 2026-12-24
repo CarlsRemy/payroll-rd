@@ -1,0 +1,33 @@
+---
+sidebar_position: 1
+---
+
+# PayRollRD
+
+PayRollRD es una librería de TypeScript para calcular conceptos básicos de nómina en la República Dominicana. Reúne en una API pequeña los cálculos de aportes a la Tesorería de la Seguridad Social (TSS), retención del Impuesto Sobre la Renta (ISR) y salario neto mensual.
+
+## ¿Qué puedes calcular?
+
+- **TSS:** deducciones del empleado para AFP y SFS, y aportes del empleador para AFP, SFS y Seguro de Riesgos Laborales (SRL).
+- **ISR:** impuesto anual según la escala progresiva incluida en la versión de la librería.
+- **Salario neto:** desglose mensual del salario bruto, AFP, SFS, ISR, deducciones totales y neto.
+
+Los cálculos se expresan en pesos dominicanos (DOP), se redondean a dos decimales y validan que los montos sean finitos y no negativos.
+
+## Instalación
+
+```bash
+npm install payroll-rd
+```
+
+## Inicio rápido
+
+```ts
+import { calculateNetSalary } from 'payroll-rd'
+
+const nomina = calculateNetSalary(100_000)
+
+console.log(nomina)
+```
+
+Continúa con la [guía de uso](./guia.mdx) para ver los parámetros, las opciones y ejemplos del desglose de cada cálculo.

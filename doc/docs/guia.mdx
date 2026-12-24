@@ -1,0 +1,112 @@
+---
+sidebar_position: 2
+---
+
+# Guía de uso
+
+Las funciones están disponibles como exportaciones con nombre desde `payroll-rd`. Todos los montos monetarios se expresan en pesos dominicanos (DOP).
+
+## Calcular los aportes a la TSS
+
+`calculateTSS` recibe el salario bruto mensual y devuelve por separado las deducciones del empleado y los aportes del empleador:
+
+```ts
+import { calculateTSS } from 'payroll-rd'
+
+const tss = calculateTSS(100_000)
+
+console.log(tss.employee)
+// { afp: 2870, sfs: 3040, total: 5910 }
+
+console.log(tss.employer)
+// { afp: 7100, sfs: 7090, srl: 1021.81, total: 15211.81 }
+```
+
+La librería limita las bases de cotización según el salario mínimo cotizable: AFP hasta 20 veces, SFS hasta 10 veces y SRL hasta 4 veces. El salario mínimo predeterminado de RD$23,223.00 rige desde el 1 de febrero de 2026, según la [TSS](https://tss.gob.do/tss-informa-nuevos-topes-de-cotizacion-del-regimen-contributivo-del-sdss/). Si cambia el salario mínimo utilizado para esos topes, puedes reemplazarlo mediante `minimumWage`. También puedes indicar la clase de riesgo de la empresa para ajustar la tasa de SRL:
+
+```ts
+const tssConOpciones = calculateTSS(100_000, {
+  minimumWage: 23_223,
+  riskLevel: 'Medium_risk',
+})
+```
+
+Los niveles de riesgo admitidos son `'Low_risk'`, `'Medium_risk'` y `'High_risk'`. El salario mínimo predeterminado y el nivel de riesgo bajo se toman de las constantes de la librería.
+
+## Calcular el ISR
+
+`calculateISR` recibe el ingreso imponible **anual**, después de descontar las aportaciones del empleado a la TSS. Devuelve el ISR anual usando la escala predeterminada:
+
+```ts
+import { calculateISR } from 'payroll-rd'
+
+const isrAnual = calculateISR(500_000)
+console.log(isrAnual) // 12567
+```
+
+También puedes pasar una escala propia, ordenada de menor a mayor según `over`. Cada tramo define el ingreso desde el cual aplica (`over`), la tasa marginal (`rate`) y el importe fijo (`fixed`) publicado para ese tramo:
+
+```ts
+const escalaPersonalizada = [
+  { over: 10_000, rate: 0.1, fixed: 0 },
+]
+
+const impuesto = calculateISR(20_000, escalaPersonalizada)
+console.log(impuesto) // 1000
+```
+
+La escala predeterminada de 2026 sigue los montos fijos publicados por la [DGII](https://dgii.gov.do/cicloContribuyente/obligacionesTributarias/principalesImpuestos/Paginas/ImpuestoSobreRenta.aspx). Como esos montos están redondeados a pesos, el resultado puede variar levemente al cruzar ciertos límites de tramo; se conservan tal como aparecen en la fuente oficial.
+
+## Calcular el salario neto
+
+`calculateNetSalary` combina TSS e ISR y devuelve un desglose **mensual**. Internamente anualiza el salario después de las deducciones del empleado para calcular el ISR:
+
+```ts
+import { calculateNetSalary } from 'payroll-rd'
+
+const nomina = calculateNetSalary(100_000)
+console.log(nomina)
+```
+
+Resultado:
+
+```ts
+{
+  gross: 100000,
+  afp: 2870,
+  sfs: 3040,
+  isr: 12105.44,
+  totalDeductions: 18015.44,
+  net: 81984.56
+}
+```
+
+La función acepta las opciones de TSS y una escala alternativa de ISR:
+
+```ts
+const nominaConOpciones = calculateNetSalary(100_000, {
+  minimumWage: 23_223,
+  riskLevel: 'High_risk',
+  isrScale: escalaPersonalizada,
+})
+```
+
+## Manejo de montos inválidos
+
+Los salarios e ingresos deben ser números finitos y no negativos. El salario mínimo cotizable debe ser finito y positivo. Los niveles de riesgo no reconocidos y las escalas ISR vacías, desordenadas o con tasas, umbrales o importes fijos inválidos también se rechazan. Los montos inválidos producen `PAYROLL_INVALID_AMOUNT`; las opciones inválidas producen `PAYROLL_INVALID_OPTION`.
+
+```ts
+import { calculateTSS, PayRollError } from 'payroll-rd'
+
+try {
+  calculateTSS(-1)
+} catch (error) {
+  if (error instanceof PayRollError) {
+    console.error(error.code, error.message)
+  } else {
+    throw error
+  }
+}
+```
+
+> **Nota:** esta librería facilita cálculos de nómina y no sustituye la validación de la normativa vigente ni el asesoramiento contable o legal. Verifica las tasas, topes y escalas aplicables al período de nómina que procesas.

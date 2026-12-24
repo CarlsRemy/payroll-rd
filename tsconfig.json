@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "target": "esnext",
+    "resolveJsonModule": true,
+    "module": "preserve",
+    "moduleDetection": "force",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "preserveSymlinks": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "types": ["bun", "node"]
+  },
+  "include": ["src", "scripts", "bench", "test", "tsdown.config.mts"],
+  "exclude": ["node_modules", "lib", "docs"]
+}
