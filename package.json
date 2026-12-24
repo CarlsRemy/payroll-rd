@@ -2,6 +2,10 @@
   "name": "payroll-rd",
   "version": "1.0.0",
   "description": "Utilidades TypeScript de nómina para República Dominicana: cálculos de TSS (AFP, SFS y SRL), ISR y salario neto.",
+   "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CarlsRemy/payroll-rd.git"
+  },
   "author": "Carlos Ismael .Y .R",
   "license": "MIT",
   "engines": {
