@@ -19,11 +19,10 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          # Si Docusaurus está en una subcarpeta (ej. doc/), descomenta la siguiente línea:
-          # cache-dependency-path: doc/package-lock.json
+          cache-dependency-path: docs/package-lock.json
 
-      - name: Instalar dependencias y compilar
-        # Si Docusaurus está en una subcarpeta, añade: working-directory: ./doc
+      - name: Instalar dependencias de Docusaurus
+        working-directory: ./docs
         run: |
           npm ci
           npm run build
@@ -31,8 +30,7 @@ jobs:
       - name: Subir artefacto a GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          # Si Docusaurus está en una subcarpeta, pon: doc/build
-          path: build
+          path: docs/build
 
   deploy:
     environment:
