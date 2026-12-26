@@ -11,6 +11,7 @@ PayRollRD es una librería de TypeScript para calcular conceptos básicos de nó
 - **TSS:** deducciones del empleado para AFP y SFS, y aportes del empleador para AFP, SFS y Seguro de Riesgos Laborales (SRL).
 - **ISR:** impuesto anual según la escala progresiva incluida en la versión de la librería.
 - **Salario neto:** desglose mensual del salario bruto, AFP, SFS, ISR, deducciones totales y neto.
+- **Horas extra:** clasificación semanal de las horas extra al 35% y al 100%, y cálculo de su pago.
 
 Los cálculos se expresan en pesos dominicanos (DOP), se redondean a dos decimales y validan que los montos sean finitos y no negativos.
 
@@ -30,4 +31,4 @@ const nomina = calculateNetSalary(100_000)
 console.log(nomina)
 ```
 
-Continúa con la [guía de uso](./guia.mdx) para ver los parámetros, las opciones y ejemplos del desglose de cada cálculo.
+Continúa con la [guía de uso](./guia.mdx) para ver los parámetros, las opciones y ejemplos del desglose de cada cálculo. Consulta también la [guía de horas extra](./overtime.mdx) para clasificar horas semanales y acumularlas en un período de pago.

@@ -1,0 +1,151 @@
+---
+sidebar_position: 4
+---
+
+# Horas extras
+
+PayRollRD exporta `calculateOvertime` para calcular el pago de horas adicionales y `classifyWeeklyOvertime` para separar, por semana, las horas extra pagadas al 35% y al 100%.
+
+> Los ejemplos usan una jornada ordinaria semanal de 44 horas. Confirma la jornada y las reglas aplicables al trabajador y período que procesas; esta guía no sustituye la validación legal o contable.
+
+## Clasificar las horas de una semana
+
+`classifyWeeklyOvertime(totalWeeklyHours, ordinaryWeeklyHours)` recibe las horas totales trabajadas en una semana y las horas ordinarias de esa semana. Devuelve las horas extra en dos bandas:
+
+- `overtime35`: horas extra hasta llegar al máximo semanal de 68 horas.
+- `overtime100`: horas trabajadas por encima de las 68 horas semanales.
+
+Con una jornada ordinaria de 44 horas:
+
+| Total trabajado | Extra al 35% | Extra al 100% |
+| ---: | ---: | ---: |
+| 42 h | 0 h | 0 h |
+| 50 h | 6 h | 0 h |
+| 68 h | 24 h | 0 h |
+| 70 h | 24 h | 2 h |
+
+```ts
+import { classifyWeeklyOvertime } from 'payroll-rd'
+
+const horas = classifyWeeklyOvertime(70, 44)
+
+console.log(horas)
+// { overtime35: 24, overtime100: 2 }
+```
+
+El primer argumento es el total trabajado en la semana, no la cantidad de horas extra. La función no suma jornadas ni agrupa fechas: recibe el total semanal ya calculado.
+
+## Calcular el pago
+
+`calculateOvertime(monthlySalary, hours, options?)` recibe el salario mensual y las horas ya clasificadas. `regular` representa las horas de la banda del 35%; `excess`, las de la banda del 100%.
+
+```ts
+import { calculateOvertime, classifyWeeklyOvertime } from 'payroll-rd'
+
+const clasificadas = classifyWeeklyOvertime(70, 44)
+
+const pago = calculateOvertime(100_000, {
+  regular: clasificadas.overtime35,
+  excess: clasificadas.overtime100,
+})
+
+console.log(pago)
+```
+
+Por defecto, el cálculo de la tarifa por hora usa un factor de 23.83 días laborables al mes y una jornada diaria de 8 horas. Puedes sobrescribirlos mediante `options`:
+
+```ts
+const pagoConOpciones = calculateOvertime(
+  100_000,
+  { regular: clasificadas.overtime35, excess: clasificadas.overtime100 },
+  { workingDaysFactor: 23.83, dailyHours: 8 },
+)
+```
+
+El resultado incluye la tarifa por hora, los importes de cada categoría y `totalOvertimePay`.
+
+## Acumular horas para una quincena o un mes con `reduce`
+
+El límite de 68 horas se aplica **por semana**, incluso si el pago se calcula por quincena o por mes. Primero clasifica las horas de cada semana; luego usa `reduce` para acumular las bandas de las semanas incluidas en el período de pago. No sumes todas las horas de la quincena o del mes para aplicarles el límite una sola vez.
+
+```ts
+import { calculateOvertime, classifyWeeklyOvertime } from 'payroll-rd'
+
+const semanasDelPeriodo = [
+  { totalHours: 42, ordinaryHours: 44 },
+  { totalHours: 50, ordinaryHours: 44 },
+  { totalHours: 68, ordinaryHours: 44 },
+  { totalHours: 70, ordinaryHours: 44 },
+]
+
+const horasDelPeriodo = semanasDelPeriodo.reduce(
+  (totales, semana) => {
+    const clasificadas = classifyWeeklyOvertime(
+      semana.totalHours,
+      semana.ordinaryHours,
+    )
+
+    return {
+      regular: totales.regular + clasificadas.overtime35,
+      excess: totales.excess + clasificadas.overtime100,
+    }
+  },
+  { regular: 0, excess: 0 },
+)
+
+// Suma las bandas semanales: regular = 54, excess = 2.
+const pagoDelPeriodo = calculateOvertime(100_000, horasDelPeriodo)
+```
+
+`semanasDelPeriodo` debe contener los totales **por semana de trabajo** de la persona. Un período mensual puede incluir semanas parciales o abarcar partes de cinco semanas; la clasificación necesita las horas completas de cada semana correspondiente. Si una semana cruza el corte de pago, conserva el acumulado semanal y asigna el pago al período conforme al proceso de nómina y las reglas que te apliquen.
+
+Este ejemplo acumula horas para calcular el pago después. Si el salario o la tarifa cambió entre semanas, calcula cada semana con la tarifa que corresponda y acumula los importes, en lugar de sumar todas las horas para aplicarles una sola tarifa.
+
+## Otras categorías
+
+`calculateOvertime` también acepta `holiday`, `night` y `nightOvertime`. Según la escala incluida en la librería, estas categorías usan multiplicadores de 2, 1.15 y 1.5, respectivamente. `night` se refiere a horas de trabajo nocturno ordinario; `nightOvertime`, a horas extra nocturnas. La función de clasificación semanal no asigna automáticamente estas categorías: identifica por separado las horas de las bandas semanales del 35% y del 100%.
+
+Verifica cómo deben combinarse las categorías cuando una misma hora corresponda a más de una condición y confirma que las tasas y topes estén vigentes para tu caso.
+
+## Referencia de tipos
+
+Importa estos tipos cuando quieras declarar las horas o las opciones por separado:
+
+```ts
+import type { OvertimeHoursInput, OvertimeOptions } from 'payroll-rd'
+```
+
+### `OvertimeHoursInput`
+
+Todos los campos son opcionales; las categorías que omitas se calculan como 0 horas.
+
+| Campo | Descripción |
+|---|---|
+| `regular` | Horas extra clasificadas en la banda del 35%. |
+| `excess` | Horas clasificadas en la banda del 100%, por encima de 68 horas trabajadas en la semana. |
+| `holiday` | Horas trabajadas en feriado o descanso semanal; la escala actual aplica un factor de 2. |
+| `night` | Horas ordinarias trabajadas en jornada nocturna; la escala actual aplica un factor de 1.15. |
+| `nightOvertime` | Horas extra nocturnas; la escala actual aplica un factor de 1.50. |
+
+### `OvertimeOptions`
+
+| Campo | Valor predeterminado | Descripción |
+|---|---:|---|
+| `workingDaysFactor` | `23.83` | Factor de días laborables al mes usado para obtener la tarifa por hora. |
+| `dailyHours` | `8` | Horas diarias usadas para obtener la tarifa por hora. Puedes indicar `10` para trabajadores intermitentes. |
+
+```ts
+const horas: OvertimeHoursInput = {
+  regular: 6,
+  excess: 2,
+  night: 3,
+}
+
+const opciones: OvertimeOptions = {
+  workingDaysFactor: 23.83,
+  dailyHours: 8,
+}
+```
+
+`regular` y `excess` son horas extra ya clasificadas por semana, no el total semanal trabajado. Usa `classifyWeeklyOvertime` para separarlas. Verifica cómo deben combinarse las categorías cuando una misma hora corresponda a más de una condición.
+

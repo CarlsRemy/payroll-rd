@@ -90,6 +90,10 @@ const config: Config = {
               label: 'Demo de PayRollRD',
               to: '/docs/demo-nomina',
             },
+            {
+              label: 'Horas extra',
+              to: '/docs/overtime',
+            },
           ],
         },
         {
