@@ -26,6 +26,10 @@ Los montos se expresan en pesos dominicanos (DOP). `calculateNetSalary` devuelve
 - `calculateISR(annualTaxableIncome, scale?)`: calcula el ISR anual sobre la base imponible anual. Acepta una escala progresiva personalizada.
 - `calculateNetSalary(monthlySalary, options?)`: combina TSS e ISR y devuelve el desglose mensual.
 
+## Horas extras en v1.1.0
+
+La versión 1.1.0 incorpora `classifyWeeklyOvertime` para clasificar las horas extra de cada semana en las bandas del 35% y del 100%, y `calculateOvertime` para calcular su pago. Para períodos quincenales o mensuales, clasifica cada semana por separado y acumula las horas de cada banda. Consulta la [guía de horas extras](https://carlsremy.github.io/payroll-rd/docs/overtime) para ver ejemplos.
+
 Los salarios deben ser finitos y no negativos. El salario mínimo cotizable debe ser finito y positivo. Las entradas inválidas producen un `PayRollError`.
 
 Consulta la [guía de uso](https://carlsremy.github.io/payroll-rd/docs/guia) para conocer los parámetros y ver ejemplos completos.

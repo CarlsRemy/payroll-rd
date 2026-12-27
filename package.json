@@ -108,7 +108,8 @@
     "afp",
     "isr",
     "salario neto",
-    "seguridad social"
+    "seguridad social",
+    "overtime"
   ],
   "sideEffects": false
 }
